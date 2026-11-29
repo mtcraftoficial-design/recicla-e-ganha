@@ -23,22 +23,13 @@
   let queue = [], index = 0, score = 0, streak = 0, seconds = 30, timerId = null, locked = false;
   let soundOn = true, audioContext = null, lastToast = 0;
 
-  const playerId = (() => {
-    let id = localStorage.getItem("rg-player-id");
-    if (!id) { id = crypto.randomUUID(); localStorage.setItem("rg-player-id", id); }
-    return id;
-  })();
-
   function todayText() {
     const now = new Date();
     return new Intl.DateTimeFormat("pt-PT", { weekday: "long", day: "numeric", month: "long" }).format(now).toUpperCase();
   }
   $("#todayLabel").textContent = todayText();
 
-  function getBest() { return Number(localStorage.getItem("rg-best") || 0); }
-  function setBest(value) { localStorage.setItem("rg-best", String(Math.max(value, getBest()))); updatePersonalStats(); }
-  function updatePersonalStats() { $("#heroTopScore").textContent = getBest() ? String(getBest()).padStart(3,"0") : "000"; }
-  updatePersonalStats();
+  $("#heroTopScore").textContent = "000";
 
   function playTone(freq = 560, duration = .09, type = "sine") {
     if (!soundOn) return;
@@ -84,7 +75,7 @@
   }
   function finishGame() {
     if(!timerId) return;
-    clearInterval(timerId); timerId = null; setBest(score);
+    clearInterval(timerId); timerId = null;
     $("#gameBoard").classList.remove("is-playing"); $("#startButton").disabled = false; $("#startButton").innerHTML = 'Jogar outra vez <span>↗</span>';
     $("#gameStatus").innerHTML = '<span class="status-dot"></span> Ronda terminada'; $("#progressFill").style.width = "100%";
     $("#resultTitle").textContent = score >= 100 ? "És uma máquina verde!" : score >= 60 ? "Boa jogada!" : "Cada vez melhor.";
@@ -104,12 +95,22 @@
   async function loadRanking() {
     const list = $("#rankingList"), indicator = $("#serverIndicator"); indicator.classList.remove("offline"); list.innerHTML = '<li class="ranking-loading">A ligar ao ranking…</li>';
     try {
-      const response = await fetch(`${apiBase}?select=player_id,nickname,score,updated_at&order=score.desc,updated_at.asc&limit=10`, { headers: headers(), cache: "no-store" });
+      const response = await fetch(`${apiBase}?select=nickname,score,updated_at&order=score.desc,updated_at.asc&limit=1000`, { headers: headers(), cache: "no-store" });
       if(!response.ok) throw new Error(`HTTP ${response.status}`);
-      const entries = await response.json();
-      if(!Array.isArray(entries)) throw new Error("Resposta inválida");
+      const attempts = await response.json();
+      if(!Array.isArray(attempts)) throw new Error("Resposta inválida");
+      const bestByName = new Map();
+      for(const entry of attempts) {
+        const key = entry.nickname.trim().toLocaleLowerCase("pt-PT");
+        const previous = bestByName.get(key);
+        if(!previous || Number(entry.score) > Number(previous.score)) bestByName.set(key, entry);
+      }
+      const entries = [...bestByName.values()].sort((a,b) => Number(b.score)-Number(a.score)).slice(0,10);
       list.innerHTML = entries.length ? entries.map((entry, idx) => `<li class="rank-row ${idx === 0 ? "rank-first" : ""}"><span class="rank-number">${String(idx + 1).padStart(2,"0")}</span><span class="rank-name">${idx === 0 ? '<span class="crown">✳</span>' : ""}${escapeHTML(entry.nickname)}</span><strong class="rank-score">${Number(entry.score).toLocaleString("pt-PT")}</strong></li>`).join("") : '<li class="ranking-empty">Ainda não há jogadores. Sê o primeiro!</li>';
-      const me = entries.findIndex((entry) => entry.player_id === playerId); $("#heroRank").textContent = me >= 0 ? `#${me + 1}` : "—";
+      const myName = (localStorage.getItem("rg-name") || "").trim().toLocaleLowerCase("pt-PT");
+      const me = entries.findIndex((entry) => entry.nickname.trim().toLocaleLowerCase("pt-PT") === myName);
+      $("#heroRank").textContent = me >= 0 ? `#${me + 1}` : "—";
+      if(me >= 0) $("#heroTopScore").textContent = String(entries[me].score).padStart(3,"0");
       $("#rankingUpdated").textContent = `atualizado ${timeAgo(new Date().toISOString())}`; indicator.innerHTML = '<i></i> ligado ao servidor';
     } catch (error) {
       indicator.classList.add("offline"); indicator.innerHTML = '<i></i> sem ligação'; list.innerHTML = '<li class="ranking-error">O ranking online está temporariamente indisponível.<br><small>Tenta atualizar daqui a pouco.</small></li>'; $("#heroRank").textContent = "—"; console.error("Ranking não disponível", error);
@@ -120,7 +121,7 @@
     if(name.length < 2) { $("#saveMessage").textContent = "Escreve uma alcunha com pelo menos 2 letras."; $("#playerName").focus(); return; }
     const button = $("#saveScore"); button.disabled = true; button.innerHTML = "A guardar…"; $("#saveMessage").textContent = "";
     try {
-      const response = await fetch(`${apiBase}?on_conflict=player_id`, { method: "POST", headers: headers({ Prefer: "resolution=merge-duplicates,return=minimal" }), body: JSON.stringify({ player_id: playerId, nickname: name, score, updated_at: new Date().toISOString() }) });
+      const response = await fetch(apiBase, { method: "POST", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify({ player_id: crypto.randomUUID(), nickname: name, score }) });
       if(!response.ok) { const detail = await response.text(); throw new Error(`${response.status} ${detail}`); }
       localStorage.setItem("rg-name", name); $("#saveMessage").textContent = "Pontuação guardada no ranking global!"; $("#saveMessage").classList.add("saved");
       setTimeout(() => { $("#resultDialog").close(); $("#saveMessage").classList.remove("saved"); loadRanking(); }, 900);

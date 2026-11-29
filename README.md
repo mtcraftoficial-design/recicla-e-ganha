@@ -1,18 +1,17 @@
 # Recicla e Ganha
 
-Jogo para iPhone feito com SwiftUI, com categorias de reciclagem, pontuação, efeitos táteis e ranking online através do Firebase Firestore.
+Versão web jogável publicada online, com ranking global guardado num servidor Supabase. O código original para iPhone também está neste repositório.
 
-## Código
+## Jogar
 
-- `ReciclaEGanhaApp.swift` — implementação da app e do ranking.
+[Abre o Recicla e Ganha](https://mtcraftoficial-design.github.io/recicla-e-ganha/)
 
-## Abrir no Xcode
+## Ranking online
 
-Este repositório contém o código Swift. Para o executar, adiciona o ficheiro a um projeto iOS no Xcode e configura o Firebase:
+O site guarda as pontuações no servidor Supabase. Cada ronda envia apenas uma alcunha e a pontuação. A tabela `game_scores` é de submissão apenas: qualquer pessoa pode ver as pontuações e enviar uma nova, mas não editar ou apagar as entradas existentes.
 
-1. Adiciona os pacotes `FirebaseAuth` e `FirebaseFirestore` através do Swift Package Manager.
-2. Regista a app iOS no Firebase e adiciona o `GoogleService-Info.plist` ao target da app. Esse ficheiro não está neste repositório.
-3. Ativa o início de sessão anónimo no Firebase Authentication.
-4. Cria a coleção `players` no Firestore e configura regras de acesso antes de usar o ranking.
+O ficheiro `ranking-schema.sql` contém o esquema e as regras de acesso usados pelo site. A chave `publishable` em `config.js` é pública e própria para utilização no navegador; nunca coloques chaves secretas ou `service_role` no site.
 
-Não coloques credenciais privadas nem chaves de administrador neste repositório.
+## App iOS
+
+`ReciclaEGanhaApp.swift` contém o código SwiftUI original, que usa Firebase Auth e Firestore. Para o abrir no Xcode, adiciona-o a um projeto iOS, configura os pacotes Firebase e adiciona o teu `GoogleService-Info.plist`. Esse ficheiro não está no repositório.

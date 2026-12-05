@@ -38,6 +38,69 @@
   let audioContext = null;
   let activeScreen = "homeScreen";
   let isNameEdit = false;
+  let gameCounted = false;
+  let vibrationEnabled = localStorage.getItem("rg-vibration") !== "false";
+  let musicTimer = null;
+  let musicOscillators = [];
+  const dailyKey = new Date().toLocaleDateString("sv-SE");
+  const tips = [
+    "Esvazia as embalagens antes de as colocar no ecoponto.",
+    "As caixas de pizza sujas de gordura vão para o lixo indiferenciado.",
+    "Pilhas e baterias devem ser entregues num pilhão.",
+    "Não precisas de lavar as embalagens: basta escorrê-las.",
+    "Rolos de cartão limpos podem ir para o ecoponto azul.",
+    "Lâmpadas devem ser entregues num ponto de recolha próprio.",
+    "Amassa as embalagens para ocuparem menos espaço."
+  ];
+  function readStats() {
+    try { return JSON.parse(localStorage.getItem("rg-stats") || "{}") || {}; }
+    catch (_) { return {}; }
+  }
+  function updateStatsView() {
+    const stats = readStats();
+    $("#gamesPlayed").textContent = String(stats.games || 0);
+    $("#accuracyStat").textContent = stats.answers ? `${Math.round((stats.correct || 0) / stats.answers * 100)}%` : "—";
+    $("#bestComboStat").textContent = String(stats.bestCombo || 0);
+    const done = localStorage.getItem("rg-daily-done") === dailyKey;
+    $("#dailyChallengeStatus").textContent = done ? "Desafio diário concluído!" : "Faz 5 certos seguidos";
+    $("#dailyChallengeHint").textContent = done ? "Volta amanhã para um novo desafio" : "A tua sequência conta no jogo";
+    $("#dailyChallengeCheck").textContent = done ? "✓" : "○";
+    $("#dailyChallengeCheck").closest(".challenge-card").classList.toggle("completed", done);
+    const index = Math.floor(Date.now() / 86400000) % tips.length;
+    $("#dailyTipText").textContent = tips[index];
+  }
+  function recordAnswer(correct, currentCombo) {
+    const stats = readStats();
+    stats.answers = (stats.answers || 0) + 1;
+    stats.correct = (stats.correct || 0) + (correct ? 1 : 0);
+    stats.bestCombo = Math.max(stats.bestCombo || 0, currentCombo || 0);
+    localStorage.setItem("rg-stats", JSON.stringify(stats));
+    updateStatsView();
+  }
+  function vibrate(pattern) {
+    if (vibrationEnabled && "vibrate" in navigator) navigator.vibrate(pattern);
+  }
+  function startMusic() {
+    if (!soundEnabled || musicTimer) return;
+    try {
+      audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+      audioContext.resume();
+      const notes = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
+      let step = 0;
+      const playNote = () => {
+        if (!soundEnabled || !audioContext) return;
+        const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+        osc.type = "sine";
+        osc.frequency.value = notes[step++ % notes.length];
+        gain.gain.setValueAtTime(.0001, audioContext.currentTime);
+        gain.gain.linearRampToValueAtTime(.012, audioContext.currentTime + .12);
+        gain.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + .8);
+        osc.connect(gain); gain.connect(audioContext.destination); osc.start(); osc.stop(audioContext.currentTime + .82);
+      };
+      playNote(); musicTimer = setInterval(playNote, 850);
+    } catch (_) { /* a música é opcional */ }
+  }
+  function stopMusic() { if (musicTimer) clearInterval(musicTimer); musicTimer = null; }
 
   function authHeaders(extra = {}) {
     return { apikey: publishableKey, Authorization: `Bearer ${publishableKey}`, "Content-Type": "application/json", ...extra };
@@ -51,6 +114,7 @@
     $("#homeBestCaption").textContent = name ? `Recorde de ${name}` : "A tua melhor ronda no ranking";
   }
   updateNameLabels();
+  updateStatsView();
   $("#playerName").value = getPlayerName();
 
   function showScreen(screenId) {
@@ -83,18 +147,38 @@
   }
   function updateSoundButtons() {
     $("#soundToggle").textContent = soundEnabled ? "♫" : "♪̸";
-    $("#soundStatus").textContent = soundEnabled ? "Ativado" : "Desativado";
+    $("#soundStatus").textContent = soundEnabled ? "Música e efeitos ligados" : "Música e efeitos desligados";
     $("#soundToggle").setAttribute("aria-label", soundEnabled ? "Desativar som" : "Ativar som");
   }
   function toggleSound() {
     soundEnabled = !soundEnabled;
     localStorage.setItem("rg-sound", String(soundEnabled));
     updateSoundButtons();
-    if(soundEnabled) playTone();
+    if(soundEnabled) { playTone(); startMusic(); } else stopMusic();
   }
   $("#soundToggle").addEventListener("click", toggleSound);
   $("#settingsSound").addEventListener("click", toggleSound);
   updateSoundButtons();
+
+  const vibrationButton = $("#vibrationToggle");
+  function updateVibrationView() {
+    $("#vibrationStatus").textContent = vibrationEnabled ? "Ligada quando disponível" : "Desligada";
+    $("#vibrationCheck").textContent = vibrationEnabled ? "✓" : "○";
+  }
+  vibrationButton.addEventListener("click", () => {
+    vibrationEnabled = !vibrationEnabled;
+    localStorage.setItem("rg-vibration", String(vibrationEnabled));
+    updateVibrationView();
+    if (vibrationEnabled) vibrate(20);
+  });
+  updateVibrationView();
+  $("#shareTip").addEventListener("click", async () => {
+    const message = `Dica de reciclagem: ${$("#dailyTipText").textContent} ♻️`;
+    try {
+      if (navigator.share) await navigator.share({ title: "Recicla & Ganha", text: message });
+      else { await navigator.clipboard.writeText(message); $("#shareTip").textContent = "✓"; setTimeout(() => { $("#shareTip").textContent = "↗"; }, 1400); }
+    } catch (_) { /* partilha cancelada */ }
+  });
 
   const darkModeToggle = $("#darkModeToggle");
   const darkMode = localStorage.getItem("rg-dark-mode") === "true";
@@ -119,6 +203,7 @@
     answerLocked = false;
   }
   function startGame() {
+    gameCounted = false;
     score = 0; lives = 3; timeLeft = 60; combo = 0; answerLocked = false;
     $("#score").textContent = "0";
     $("#lives").textContent = "❤️❤️❤️";
@@ -128,7 +213,7 @@
     $("#comboBanner").hidden = true;
     $("#answerMessage").textContent = "";
     $("#answerMessage").className = "answer-message";
-    renderBins(); chooseItem(); showScreen("gameScreen"); playTone(600,.13);
+    renderBins(); chooseItem(); showScreen("gameScreen"); playTone(600,.13); startMusic();
     timerId = setInterval(() => {
       timeLeft -= 1;
       $("#timer").textContent = `${timeLeft}s`;
@@ -142,10 +227,17 @@
     if(!timerId || answerLocked) return;
     answerLocked = true;
     const correct = currentItem.bin === binId;
+    recordAnswer(correct, correct ? combo + 1 : 0);
     button.classList.add(correct ? "correct" : "wrong");
     const message = $("#answerMessage");
     if(correct) {
       combo += 1;
+      if (combo >= 5 && localStorage.getItem("rg-daily-done") !== dailyKey) {
+        localStorage.setItem("rg-daily-done", dailyKey);
+        updateStatsView();
+        $("#dailyChallengeStatus").textContent = "Desafio diário concluído!";
+      }
+      vibrate(24);
       const points = 100 + ((combo - 1) * 25);
       score += points;
       if(lives < 3 && combo % 5 === 0) lives += 1;
@@ -158,7 +250,7 @@
       playTone(650 + Math.min(combo * 24, 220), .11);
       setTimeout(() => { if(timerId && lives > 0) { button.classList.remove("correct"); chooseItem(); } }, 430);
     } else {
-      lives -= 1; combo = 0;
+      lives -= 1; combo = 0; vibrate([45, 35, 45]);
       $("#lives").textContent = "❤️".repeat(Math.max(0,lives)) + "🖤".repeat(3-Math.max(0,lives));
       $("#comboBanner").hidden = true;
       const correctName = bins.find((bin) => bin.id === currentItem.bin)?.title || "";
@@ -174,6 +266,12 @@
   function endGame() {
     if(!timerId) return;
     clearInterval(timerId); timerId = null; isNameEdit = false;
+    if (!gameCounted) {
+      gameCounted = true;
+      const stats = readStats(); stats.games = (stats.games || 0) + 1;
+      localStorage.setItem("rg-stats", JSON.stringify(stats)); updateStatsView();
+    }
+    vibrate([25, 45, 70]);
     $("#finalScore").textContent = String(score);
     $(".result-subtitle").hidden = false;
     $(".dialog-footnote").textContent = "O ranking é público. Não uses o teu nome completo.";

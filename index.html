@@ -1,108 +1,45 @@
 <!doctype html>
 <html lang="pt-PT">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#edf5ed">
-  <meta name="description" content="Recicla e Ganha: o jogo de ecopontos com pontuação e ranking online.">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e8f4ec"><meta name="description" content="Recicla & Ganha: aprende a reciclar com um jogo rápido, desafio diário e ranking online.">
   <title>Recicla & Ganha</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="config.js"></script>
-  <script src="app.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><script src="config.js"></script><script src="app.js" defer></script>
 </head>
 <body>
-  <main class="app-shell">
-    <header class="app-header">
-      <a class="brand" href="#inicio" aria-label="Recicla e Ganha"><span class="brand-icon">↻</span><span>Recicla <b>&</b> Ganha</span></a>
-      <button class="icon-button" id="soundToggle" aria-label="Ativar ou desativar som" title="Som">♫</button>
-    </header>
-
-    <section class="screen active" id="homeScreen" aria-labelledby="homeTitle">
-      <div class="home-intro">
-        <div class="recycle-badge" aria-hidden="true">♻</div>
-        <h1 id="homeTitle">Recicla &amp; Ganha</h1>
-        <p>Reciclar nunca foi tão divertido.</p>
-      </div>
-      <article class="best-card">
-        <span class="small-label">MELHOR PONTUAÇÃO</span>
-        <strong id="homeBestScore">0</strong>
-        <span class="best-caption" id="homeBestCaption">A tua melhor ronda no ranking</span>
-      </article>
-      <div class="home-actions">
-        <button class="primary-button" id="startButton"><span class="button-symbol">▶</span> JOGAR</button>
-        <button class="menu-button" data-screen="rankingScreen"><span>🏆</span> RANKING GLOBAL <i>›</i></button>
-        <button class="menu-button" data-screen="howScreen"><span>❔</span> COMO JOGAR <i>›</i></button>
-        <button class="menu-button" data-screen="settingsScreen"><span>⚙</span> DEFINIÇÕES <i>›</i></button>
-      </div>
-      
-    </section>
-
-    <section class="screen" id="gameScreen" aria-labelledby="gameTitle" hidden>
-      <div class="screen-heading game-heading">
-        <button class="back-button" data-screen="homeScreen" aria-label="Voltar ao menu">‹</button>
-        <div><span class="small-label">RECICLAÇÃO RÁPIDA</span><h2 id="gameTitle">Para onde vai?</h2></div>
-        <div class="score-pill"><span>PONTOS</span><strong id="score">0</strong></div>
-      </div>
-      <div class="game-stats">
-        <article class="stat-card timer-card"><span>⏱ TEMPO</span><strong id="timer">60s</strong></article>
-        <article class="stat-card lives-card"><span>❤️ VIDAS</span><strong id="lives">❤️❤️❤️</strong></article>
-      </div>
-      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
-      <div class="combo-banner" id="comboBanner" hidden>🔥 COMBO <strong id="comboCount">x2</strong></div>
-      <article class="item-card">
-        <span class="small-label">PARA ONDE VAI?</span>
-        <span class="item-emoji" id="itemEmoji">🥫</span>
-        <h3 id="itemName">A carregar…</h3>
-        <p>Escolhe o ecoponto correto</p>
-      </article>
-      <div class="answer-label">ESCOLHE UM ECOPONTO</div>
-      <div class="bin-list" id="binList" role="group" aria-label="Escolhe o ecoponto"></div>
-      <div class="answer-message" id="answerMessage" aria-live="polite"></div>
-    </section>
-
-    <section class="screen" id="rankingScreen" aria-labelledby="rankingTitle" hidden>
-      <div class="screen-heading">
-        <button class="back-button" data-screen="homeScreen" aria-label="Voltar ao menu">‹</button>
-        <h2 id="rankingTitle">🏆 Ranking</h2>
-        <button class="icon-button refresh-button" id="refreshRanking" aria-label="Atualizar ranking">↻</button>
-      </div>
-      <button class="name-card" id="editNameButton"><span class="name-avatar">🙂</span><span class="name-copy"><strong id="currentName">Definir nome</strong><small>Toca para alterar a tua alcunha</small></span><span class="edit-symbol">✎</span></button>
-      <article class="personal-best"><span>O TEU MELHOR RESULTADO</span><strong id="rankingBestScore">0</strong></article>
-      <div class="leaderboard-card">
-        <div class="leaderboard-title"><strong>🌍 RANKING GLOBAL</strong><span class="server-chip"><i></i> servidor</span></div>
-        <div class="ranking-caption"><span>JOGADOR</span><span>PONTOS</span></div>
-        <ol id="rankingList" class="ranking-list"><li class="ranking-loading">A ligar ao ranking…</li></ol>
-        <div class="ranking-foot"><span id="serverIndicator"><i></i> ligação ao servidor</span><span id="rankingUpdated">—</span></div>
-      </div>
-      <p class="privacy-note">O ranking é público. Usa apenas uma alcunha, sem dados pessoais.</p>
-    </section>
-
-    <section class="screen" id="howScreen" aria-labelledby="howTitle" hidden>
-      <div class="screen-heading"><button class="back-button" data-screen="homeScreen" aria-label="Voltar ao menu">‹</button><h2 id="howTitle">Como jogar</h2><span class="heading-spacer"></span></div>
-      <div class="guide-list">
-        <article class="guide-card"><span class="guide-emoji">🟡</span><div><h3>Amarelo</h3><p>Plástico, metal e embalagens.</p></div></article>
-        <article class="guide-card"><span class="guide-emoji">🔵</span><div><h3>Azul</h3><p>Papel e cartão limpos.</p></div></article>
-        <article class="guide-card"><span class="guide-emoji">🟢</span><div><h3>Verde</h3><p>Garrafas e frascos de vidro.</p></div></article>
-        <article class="guide-card"><span class="guide-emoji">🟤</span><div><h3>Castanho</h3><p>Resíduos orgânicos.</p></div></article>
-        <article class="guide-card"><span class="guide-emoji">⚫</span><div><h3>Indiferenciado</h3><p>O que não pertence aos outros ecopontos.</p></div></article>
-      </div>
-      <article class="objective-card"><h3>🎮 Objetivo</h3><p>Coloca cada objeto no ecoponto correto antes que o tempo termine. Cada erro tira uma vida. Faz acertos seguidos para aumentar o combo e ganhar mais pontos.</p></article>
-      <p class="guide-footnote">Dica: em Portugal, embalagens de cartão para líquidos vão no amarelo.</p>
-    </section>
-
-    <section class="screen" id="settingsScreen" aria-labelledby="settingsTitle" hidden>
-      <div class="screen-heading"><button class="back-button" data-screen="homeScreen" aria-label="Voltar ao menu">‹</button><h2 id="settingsTitle">Definições</h2><span class="heading-spacer"></span></div>
-      <article class="settings-card"><div class="setting-icon">☼</div><div class="setting-copy"><strong>Modo escuro</strong><small>Escolhe um fundo mais escuro</small></div><label class="switch"><input type="checkbox" id="darkModeToggle"><span></span></label></article>
-      <button class="settings-card setting-button" id="settingsSound"><span class="setting-icon">♫</span><span class="setting-copy"><strong>Som</strong><small id="soundStatus">Ativado</small></span><span class="settings-chevron">›</span></button>
-<div class="about-heading">SOBRE</div><button class="settings-card setting-button" data-screen="creditsScreen"><span class="setting-icon">♧</span><span class="setting-copy"><strong>Créditos</strong><small>Quem criou este projeto</small></span><span class="settings-chevron">›</span></button>
-    </section>
-
-    <section class="screen" id="creditsScreen" aria-labelledby="creditsTitle" hidden><div class="screen-heading"><button class="back-button" data-screen="settingsScreen" aria-label="Voltar às definições">‹</button><h2 id="creditsTitle">Créditos</h2><span class="heading-spacer"></span></div><div class="credits-content"><div class="credits-recycle" aria-hidden="true">♻</div><h3>Recicla &amp; Ganha</h3><p class="credits-subtitle">Projeto P.P.</p><div class="credits-rule"></div><article class="credits-card"><span class="small-label">DESENVOLVIDO POR</span><strong>Miguel Silva</strong><strong>Tomás Marques</strong></article><article class="credits-card school-card"><span class="school-icon" aria-hidden="true">🎓</span><strong>Escola de Rebordosa</strong><span>Projeto P.P. • 2026</span></article><p class="credits-tagline">Reciclar hoje. Melhorar o amanhã. ♻️</p></div></section>
-  </main>
-
-  <dialog id="resultDialog" class="result-dialog"><form method="dialog" class="dialog-content"><button class="dialog-close" id="closeDialog" aria-label="Fechar">×</button><span class="result-icon">🏆</span><h2 id="resultTitle">Fim do jogo</h2><span class="result-subtitle">Pontuação</span><strong class="result-score" id="finalScore">0</strong><div class="new-record" id="newRecord" hidden>🏆 NOVO RECORDE!</div><label class="field-label" for="playerName">Alcunha para o ranking</label><div class="name-submit"><input id="playerName" maxlength="18" autocomplete="nickname" placeholder="Ex.: EcoRita"><button type="button" id="saveScore">Guardar no ranking</button></div><p class="dialog-footnote">O ranking é público. Não uses o teu nome completo.</p><div class="save-message" id="saveMessage" aria-live="polite"></div><button type="button" class="dialog-secondary" id="playAgain">Jogar novamente</button><button type="button" class="dialog-link" id="exitGame">Voltar ao menu</button></form></dialog>
-</body>
-</html>
+<main class="app-shell">
+  <header class="topbar"><a class="brand" href="#inicio" aria-label="Recicla & Ganha"><span class="brand-mark">↻</span><span>recicla<span class="brand-amp">&</span>ganha</span></a><div class="top-actions"><span class="live-pill"><i></i> eco jogo</span><button class="icon-button" id="soundToggle" aria-label="Ativar ou desativar música" title="Música">♫</button></div></header>
+  <section class="screen active" id="homeScreen" aria-labelledby="homeTitle">
+    <div class="hero"><div class="hero-copy"><span class="eyebrow">RECICLA &amp; GANHA</span><h1 id="homeTitle">Reciclar também<br>pode ser um <em>jogo.</em></h1><p>Acerta no ecoponto. Soma pontos.</p><button class="primary-button" id="startButton"><span>Jogar</span><b>↗</b></button></div><div class="hero-orbit" aria-hidden="true"><div class="planet">♻</div></div></div>
+    <article class="record-card"><span class="eyebrow">O TEU RECORDE</span><div class="record-line"><strong id="homeBestScore">0</strong><span class="muted" id="homeBestCaption">A tua melhor ronda</span></div></article>
+    <nav class="home-nav" aria-label="Menu principal"><button class="nav-tile" data-screen="rankingScreen"><span>🏆</span><strong>Ranking</strong></button><button class="nav-tile" data-screen="howScreen"><span>♻️</span><strong>Aprender</strong></button><button class="nav-tile" data-screen="settingsScreen"><span>⚙️</span><strong>Definições</strong></button></nav>
+    <footer class="home-footer">Pequenos gestos, grande impacto.</footer>
+  </section>
+  <section class="screen" id="gameScreen" aria-labelledby="gameTitle" hidden>
+    <div class="screen-heading game-heading"><button class="back-button" data-screen="homeScreen" aria-label="Voltar ao início">←</button><div class="heading-copy"><span class="eyebrow">RONDA ECO</span><h2 id="gameTitle">Onde pertence?</h2></div><div class="score-pill"><span>PONTOS</span><strong id="score">0</strong></div></div>
+    <div class="game-stats"><article class="glass-card stat-card"><span>⏱ Tempo</span><strong id="timer">60s</strong></article><article class="glass-card stat-card"><span>♥ Vidas</span><strong id="lives">❤️❤️❤️</strong></article></div><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="combo-banner" id="comboBanner" hidden>🔥 <span>SEQUÊNCIA</span> <strong id="comboCount">x2</strong></div>
+    <article class="glass-card item-card"><span class="eyebrow">PARA ONDE VAI?</span><span class="item-emoji" id="itemEmoji">🥫</span><h3 id="itemName">A carregar…</h3><p>Escolhe o ecoponto certo</p></article><div class="answer-label">ESCOLHE UM ECOPONTO</div><div class="bin-list" id="binList" role="group" aria-label="Escolhe o ecoponto"></div><div class="answer-message" id="answerMessage" aria-live="polite"></div>
+  </section>
+  <section class="screen" id="rankingScreen" aria-labelledby="rankingTitle" hidden>
+    <div class="screen-heading"><button class="back-button" data-screen="homeScreen" aria-label="Voltar ao início">←</button><div class="heading-copy"><span class="eyebrow">A COMUNIDADE</span><h2 id="rankingTitle">Ranking global</h2></div><button class="icon-button refresh-button" id="refreshRanking" aria-label="Atualizar ranking">↻</button></div>
+    <div class="stats-grid"><article class="mini-stat"><strong id="gamesPlayed">0</strong><small>jogos</small></article><article class="mini-stat"><strong id="accuracyStat">—</strong><small>precisão</small></article><article class="mini-stat"><strong id="bestComboStat">0</strong><small>maior sequência</small></article></div>
+    <button class="name-card glass-card" id="editNameButton"><span class="name-avatar">🙂</span><span class="name-copy"><strong id="currentName">Definir alcunha</strong><small>Toca para alterar a tua alcunha</small></span><span class="edit-symbol">✎</span></button><article class="personal-best glass-card"><span>O TEU MELHOR RESULTADO</span><strong id="rankingBestScore">0</strong></article>
+    <div class="glass-card leaderboard-card"><div class="leaderboard-title"><strong>🏆 Quem está a cuidar do planeta</strong><span class="server-chip"><i></i> online</span></div><div class="ranking-caption"><span>JOGADOR</span><span>PONTOS</span></div><ol id="rankingList" class="ranking-list"><li class="ranking-loading">A ligar ao ranking…</li></ol><div class="ranking-foot"><span id="serverIndicator"><i></i> ligação ao servidor</span><span id="rankingUpdated">—</span></div></div><p class="privacy-note">Usa uma alcunha. O ranking é público.</p>
+  </section>
+  <section class="screen" id="howScreen" aria-labelledby="howTitle" hidden>
+    <div class="screen-heading"><button class="back-button" data-screen="homeScreen" aria-label="Voltar ao início">←</button><div class="heading-copy"><span class="eyebrow">GUIA RÁPIDO</span><h2 id="howTitle">Cada coisa no seu sítio</h2></div><span class="heading-spacer"></span></div><div class="guide-list"><article class="guide-card glass-card"><span class="guide-emoji yellow-bg">🟡</span><div><h3>Amarelo</h3><p>Plástico, metal e embalagens.</p></div><span>↗</span></article><article class="guide-card glass-card"><span class="guide-emoji blue-bg">🔵</span><div><h3>Azul</h3><p>Papel e cartão limpos.</p></div><span>↗</span></article><article class="guide-card glass-card"><span class="guide-emoji green-bg">🟢</span><div><h3>Verde</h3><p>Garrafas e frascos de vidro.</p></div><span>↗</span></article><article class="guide-card glass-card"><span class="guide-emoji brown-bg">🟤</span><div><h3>Castanho</h3><p>Resíduos orgânicos.</p></div><span>↗</span></article><article class="guide-card glass-card"><span class="guide-emoji grey-bg">⚫</span><div><h3>Indiferenciado</h3><p>O que não pertence aos outros ecopontos.</p></div><span>↗</span></article></div><article class="glass-card objective-card"><span class="eyebrow">COMO FUNCIONA</span><p>Acerta para ganhar pontos. Respostas seguidas aumentam a tua sequência e cada erro tira uma vida.</p></article><article class="challenge-card"><div class="challenge-orb">✦</div><div class="challenge-copy"><span class="eyebrow">DESAFIO DO DIA</span><strong id="dailyChallengeStatus">Faz 5 certos seguidos</strong><span id="dailyChallengeHint">A tua sequência conta no jogo</span></div><span class="challenge-check" id="dailyChallengeCheck">○</span></article><article class="daily-tip"><div class="tip-icon">☀</div><div><span class="eyebrow">DICA DE HOJE</span><p id="dailyTipText">A carregar dica…</p></div><button class="share-tip" id="shareTip" aria-label="Partilhar dica">↗</button></article><p class="guide-footnote">Dica: em Portugal, embalagens de cartão para líquidos vão no amarelo.</p>
+  </section>
+  <section class="screen" id="settingsScreen" aria-labelledby="settingsTitle" hidden>
+    <div class="screen-heading"><button class="back-button" data-screen="homeScreen" aria-label="Voltar ao início">←</button><div class="heading-copy"><span class="eyebrow">AO TEU GOSTO</span><h2 id="settingsTitle">Definições</h2></div><span class="heading-spacer"></span></div>
+    <article class="settings-card glass-card"><span class="setting-icon">☾</span><span class="setting-copy"><strong>Modo escuro</strong><small>Um visual mais suave à noite</small></span><label class="switch"><input type="checkbox" id="darkModeToggle"><span></span></label></article>
+    <button class="settings-card setting-button glass-card" id="settingsSound"><span class="setting-icon">♫</span><span class="setting-copy"><strong>Música e efeitos</strong><small id="soundStatus">Ligados</small></span><span class="settings-chevron">›</span></button>
+    <button class="settings-card setting-button glass-card" id="vibrationToggle"><span class="setting-icon">〰</span><span class="setting-copy"><strong>Vibração</strong><small id="vibrationStatus">Ligada quando disponível</small></span><span class="settings-chevron" id="vibrationCheck">✓</span></button>
+    <div class="about-heading">SOBRE O PROJETO</div><button class="settings-card setting-button glass-card" data-screen="creditsScreen"><span class="setting-icon">♧</span><span class="setting-copy"><strong>Créditos</strong><small>Quem criou este projeto</small></span><span class="settings-chevron">›</span></button>
+  </section>
+  <section class="screen" id="creditsScreen" aria-labelledby="creditsTitle" hidden><div class="screen-heading"><button class="back-button" data-screen="settingsScreen" aria-label="Voltar às definições">←</button><div class="heading-copy"><span class="eyebrow">QUEM FEZ</span><h2 id="creditsTitle">Créditos</h2></div><span class="heading-spacer"></span></div><div class="credits-content"><div class="credits-recycle">♻</div><h3>Recicla &amp; Ganha</h3><p class="credits-subtitle">Projeto P.P.</p><article class="glass-card credits-card"><span class="eyebrow">DESENVOLVIDO POR</span><strong>Miguel Silva</strong><strong>Tomás Marques</strong></article><article class="glass-card credits-card school-card"><span>🎓</span><strong>Escola de Rebordosa</strong><small>Projeto P.P. • 2026</small></article><p class="credits-tagline">Reciclar hoje. Melhorar o amanhã. ♻️</p></div></section>
+</main>
+<dialog id="resultDialog" class="result-dialog"><form method="dialog" class="dialog-content"><button class="dialog-close" id="closeDialog" aria-label="Fechar">×</button><span class="result-icon">🏆</span><h2 id="resultTitle">Fim do jogo</h2><span class="result-subtitle">Pontuação</span><strong class="result-score" id="finalScore">0</strong><div class="new-record" id="newRecord" hidden>🏆 NOVO RECORDE!</div><label class="field-label" for="playerName">Alcunha para o ranking</label><div class="name-submit"><input id="playerName" maxlength="18" autocomplete="nickname" placeholder="Ex.: EcoRita"><button type="button" id="saveScore">Guardar resultado</button></div><p class="dialog-footnote">O ranking é público. Não uses o teu nome completo.</p><div class="save-message" id="saveMessage" aria-live="polite"></div><button type="button" class="dialog-secondary" id="playAgain">Jogar novamente</button><button type="button" class="dialog-link" id="exitGame">Voltar ao início</button></form></dialog>
+</body></html>

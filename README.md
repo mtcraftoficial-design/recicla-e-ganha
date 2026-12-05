@@ -4,7 +4,19 @@ Versão web jogável publicada online, com ranking global guardado num servidor 
 
 ## Jogar
 
-[Abre o Recicla e Ganha](https://mtcraftoficial-design.github.io/recicla-e-ganha/)
+https://mtcraftoficial-design.github.io/recicla-e-ganha/
+
+## O que inclui
+
+- Interface renovada com cartões translúcidos, botões arredondados e suporte para ecrãs pequenos.
+- Desafio diário: acertar cinco ecopontos seguidos. O progresso fica guardado neste navegador.
+- Estatísticas pessoais de jogos, precisão e melhor sequência, guardadas neste dispositivo.
+- Dica de reciclagem diária, com opção para partilhar.
+- Música ambiente gerada no próprio navegador e efeitos sonoros, com controlo nas definições.
+- Vibração nos acertos e erros em dispositivos e navegadores que a suportem; pode ser desligada.
+- Modo escuro e ranking global através do Supabase.
+
+As estatísticas e o desafio diário são locais a cada navegador. A pontuação enviada para o ranking continua a ser guardada no servidor.
 
 ## Ranking online
 

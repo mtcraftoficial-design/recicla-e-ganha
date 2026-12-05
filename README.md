@@ -1,10 +1,10 @@
 # Recicla e Ganha
 
-Versão web jogável com ranking global guardado num servidor Supabase. O código original para iPhone também está neste repositório.
+Versão web jogável publicada online, com ranking global guardado num servidor Supabase. O código original para iPhone também está neste repositório.
 
 ## Jogar
 
-[Abre o Recicla e Ganha](https://mtcraftoficial-design.github.io/recicla-e-ganha/)
+https://mtcraftoficial-design.github.io/recicla-e-ganha/
 
 ## O que inclui
 
@@ -12,9 +12,10 @@ Versão web jogável com ranking global guardado num servidor Supabase. O códig
 - Desafio diário: acertar cinco ecopontos seguidos. O progresso fica guardado neste navegador.
 - Estatísticas pessoais de jogos, precisão e melhor sequência, guardadas neste dispositivo.
 - Dica de reciclagem diária, com opção para partilhar.
-- Música ambiente gerada no navegador e efeitos sonoros, com controlo nas definições.
+- Música ambiente gerada no próprio navegador e efeitos sonoros, com controlo nas definições.
 - Vibração nos acertos e erros em dispositivos e navegadores que a suportem; pode ser desligada.
 - Modo escuro e ranking global através do Supabase.
+- 23 resíduos para separar, incluindo pilhas, lâmpadas e óleo alimentar, com Pilhão, Ponto Electrão e Oleão.
 
 As estatísticas e o desafio diário são locais a cada navegador. A pontuação enviada para o ranking continua a ser guardada no servidor.
 

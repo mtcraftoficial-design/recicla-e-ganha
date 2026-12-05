@@ -1,12 +1,15 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
-  const binOrder = ["yellow", "blue", "green", "brown", "grey"];
+  const binOrder = ["yellow", "blue", "green", "brown", "grey", "pilhao", "eletrao", "oleao"];
   const bins = [
     { id: "yellow", title: "Amarelo", text: "Embalagens", symbol: "↻" },
     { id: "blue", title: "Azul", text: "Papel e cartão", symbol: "▤" },
     { id: "green", title: "Verde", text: "Vidro", symbol: "◉" },
     { id: "brown", title: "Castanho", text: "Orgânicos", symbol: "✿" },
-    { id: "grey", title: "Indiferenciado", text: "Outros resíduos", symbol: "＋" }
+    { id: "grey", title: "Indiferenciado", text: "Outros resíduos", symbol: "＋" },
+    { id: "pilhao", title: "Pilhão", text: "Pilhas usadas", symbol: "🔋" },
+    { id: "eletrao", title: "Ponto Electrão", text: "Lâmpadas usadas", symbol: "💡" },
+    { id: "oleao", title: "Oleão", text: "Óleo alimentar usado", symbol: "🫗" }
   ];
   const items = [
     { name: "Garrafa de plástico", emoji: "🧴", bin: "yellow" },
@@ -21,8 +24,17 @@
     { name: "Maçã", emoji: "🍎", bin: "brown" },
     { name: "Restos de comida", emoji: "🍽️", bin: "brown" },
     { name: "Guardanapo sujo", emoji: "🧻", bin: "grey" },
-    { name: "Lâmpada", emoji: "💡", bin: "grey" },
-    { name: "Copo de cerâmica", emoji: "☕", bin: "grey" }
+    { name: "Lâmpada usada", emoji: "💡", bin: "eletrao" },
+    { name: "Copo de cerâmica", emoji: "☕", bin: "grey" },
+    { name: "Pilhas usadas", emoji: "🔋", bin: "pilhao" },
+    { name: "Garrafa de azeite vazia", emoji: "🫒", bin: "green" },
+    { name: "Óleo alimentar usado", emoji: "🛢️", bin: "oleao" },
+    { name: "Caixa de ovos de cartão", emoji: "🥚", bin: "blue" },
+    { name: "Lata de conserva", emoji: "🥫", bin: "yellow" },
+    { name: "Embalagem de champô vazia", emoji: "🧴", bin: "yellow" },
+    { name: "Caixa de cereais", emoji: "🥣", bin: "blue" },
+    { name: "Caixa de pizza limpa", emoji: "🍕", bin: "blue" },
+    { name: "Embalagem de iogurte", emoji: "🥛", bin: "yellow" }
   ];
   const apiBase = `${window.GAME_CONFIG.supabaseUrl}/rest/v1/game_scores`;
   const publishableKey = window.GAME_CONFIG.supabasePublishableKey;
